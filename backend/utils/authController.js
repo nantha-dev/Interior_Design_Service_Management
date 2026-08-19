@@ -1,0 +1,23 @@
+import User from '../models/User.js';
+import generateToken from '../utils/generateToken.js';
+
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email });
+  if (user && (await user.matchPassword(password))) {
+    res.json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      token: generateToken(user._id),
+    });
+  } else {
+    res.status(401);
+    throw new Error('Invalid email or password');
+  }
+};
+
+export const getMe = async (req, res) => {
+  res.json(req.user);
+};
